@@ -2,6 +2,7 @@ package config
 
 import (
 	"bytes"
+	"crypto/ed25519"
 	"testing"
 )
 
@@ -25,6 +26,30 @@ func TestConfigReadFromEmpty(t *testing.T) {
 			var cfg NodeConfig
 			_, _ = cfg.ReadFrom(bytes.NewReader(tc.body))
 		})
+	}
+}
+
+// A 32-byte private key is a seed and must expand to a full ed25519 key.
+// Other unexpected lengths must still be rejected instead of panicking.
+func TestConfigPrivateKeySeed(t *testing.T) {
+	seed := make([]byte, ed25519.SeedSize)
+	for i := range seed {
+		seed[i] = byte(i)
+	}
+
+	cfg := &NodeConfig{PrivateKey: KeyBytes(seed)}
+	if err := cfg.postprocessConfig(); err != nil {
+		t.Fatalf("seed private key rejected: %v", err)
+	}
+	if want := ed25519.NewKeyFromSeed(seed); !bytes.Equal(cfg.PrivateKey, want) {
+		t.Fatal("seed private key not expanded into full private key")
+	}
+
+	for _, length := range []int{1, 31, 33, 63, 65} {
+		bad := &NodeConfig{PrivateKey: KeyBytes(make([]byte, length))}
+		if err := bad.postprocessConfig(); err == nil {
+			t.Fatalf("private key of length %d accepted, expected error", length)
+		}
 	}
 }
 

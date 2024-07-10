@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 * VSOCK support for peerings, by using the new `vsock://` scheme in `Listen` and `Peers`,
   e.g. `vsock://local:1234`
 
+### Changed
+
+* A 32-byte `PrivateKey` is now accepted as an ed25519 seed and expanded into the
+  full private key. Other invalid private key lengths are still rejected at startup
+
 ## [0.5.15] - 2026-10-24
 
 * Go 1.26 is now required to build Yggdrasil

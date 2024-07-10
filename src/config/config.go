@@ -138,6 +138,11 @@ func (cfg *NodeConfig) postprocessConfig() error {
 			return err
 		}
 	}
+	// A 32-byte private key is a seed, which we can expand into a full
+	// ed25519 private key. Any other unexpected length is still rejected.
+	if len(cfg.PrivateKey) == ed25519.SeedSize {
+		cfg.PrivateKey = KeyBytes(ed25519.NewKeyFromSeed(cfg.PrivateKey))
+	}
 	pkl := len(cfg.PrivateKey)
 	switch {
 	case pkl > 0 && pkl != ed25519.PrivateKeySize:
